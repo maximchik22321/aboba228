@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Игровой Советник - нейросеть анализирует твоё настроение и подбирает игры со всего мира">
+    <meta name="keywords" content="игры, видеоигры, рекомендация игр, настроение, эмоции">
+    <meta name="author" content="Игровой Советник">
+    <title>🎮 Игровой Советник | Игры под настроение</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 ИГРОВОЙ СОВЕТНИК</h1>
+        <p class="subtitle">✍️ Расскажи о своём настроении — я подберу игры со всего мира, которые идеально тебе подойдут</p>
+
+        <form method="post" id="gameForm">
+            <textarea
+                id="message"
+                name="message"
+                rows="4"
+                placeholder="📝 Расскажи, что ты чувствуешь... Например:&#10;— 'Сегодня меня переполняет энергия, хочу экшена и драйва!'&#10;— 'Устал, хочется уюта и спокойной игры'&#10;— 'В настроении подумать и погрузиться в историю'"
+            >{{ user_text }}</textarea>
+            <br>
+            <button type="submit">🎮 ПОНЯТЬ МОЁ НАСТРОЕНИЕ И ПОДОБРАТЬ ИГРЫ</button>
+        </form>
+
+        <!-- Прелоадер -->
+        <div id="loading" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.9); padding: 25px; border-radius: 20px; z-index: 1000; text-align: center;">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 15px; color: #ffd700;">Анализирую твои эмоции...</p>
+            <p style="font-size: 0.8rem; opacity: 0.7;">Подбираю идеальные игры</p>
+        </div>
+
+        {% if recommendation %}
+        <div class="result">
+            <h2>🎭 ТВОЁ НАСТРОЕНИЕ</h2>
+            <p class="mood-badge">{{ mood_label }} с уверенностью {{ confidence }}%</p>
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: {{ confidence }}%;"></div>
+            </div>
+            <p class="analysis-detail">🔍 {{ analysis_details }}</p>
+
+            <h2>🎮 {{ recommendation }}</h2>
+
+            <div class="games-grid">
+                {% for game in games %}
+                <div class="game-card">
+                    <div class="game-flag">
+                        {% if game.country == "Россия" %}
+                            🇷🇺
+                        {% elif game.country == "Япония" or "Япония" in game.country %}
+                            🇯🇵
+                        {% elif game.country == "Франция" or "Франция" in game.country %}
+                            🇫🇷
+                        {% elif game.country == "Польша" %}
+                            🇵🇱
+                        {% elif game.country == "Германия" %}
+                            🇩🇪
+                        {% elif game.country == "Китай" %}
+                            🇨🇳
+                        {% elif game.country == "Индия" %}
+                            🇮🇳
+                        {% elif game.country == "Канада" %}
+                            🇨🇦
+                        {% elif game.country == "Швеция" %}
+                            🇸🇪
+                        {% elif game.country == "Финляндия" %}
+                            🇫🇮
+                        {% elif game.country == "Мексика" or "Мексика" in game.country %}
+                            🇲🇽
+                        {% elif game.country == "Эстония" %}
+                            🇪🇪
+                        {% elif game.country == "Австралия" %}
+                            🇦🇺
+                        {% elif game.country == "Индонезия" %}
+                            🇮🇩
+                        {% else %}
+                            🌍
+                        {% endif %}
+                    </div>
+                    <h3>{{ game.title }}</h3>
+                    <p class="game-year">📅 {{ game.year }} | {{ game.country }}</p>
+                    <p class="game-developer">👨‍💻 {{ game.developer }}</p>
+                    <p class="game-genre">🎯 {{ game.genre }}</p>
+                    <p class="game-platforms">🖥️ {{ game.platforms }}</p>
+
+                    <div class="mood-match">
+                        <span>🎯 ИДЕАЛЬНО КОГДА:</span>
+                        <p>{{ game.mood_match }}</p>
+                    </div>
+
+                    <p class="game-reason">💡 {{ game.reason }}</p>
+
+                    <div class="lang-info">
+                        <span>🎤 Озвучка:</span>
+                        <p>{{ game.audio_lang | join(', ') }}</p>
+                    </div>
+
+                    <div class="lang-info">
+                        <span>📝 Субтитры:</span>
+                        <p>{{ game.subtitle_lang | join(', ') }}</p>
+                    </div>
+
+                    <div class="game-facts">
+                        <span>📖 ИНТЕРЕСНЫЙ ФАКТ</span>
+                        <p>{{ game.facts }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr style="border-color: rgba(255,215,0,0.3); margin: 30px 0;">
+            <p class="footer-note">
+                🎮 В базе игры из разных стран мира<br>
+                🔄 Игры подбираются по эмоциональному состоянию, а не по рейтингу<br>
+                🌙 При повторном запросе с таким же настроением рекомендуются другие игры
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        document.getElementById('gameForm')?.addEventListener('submit', function() {
+            const textarea = document.querySelector('#message');
+            const text = textarea?.value.trim();
+
+            if (!text || text.length < 2) {
+                event.preventDefault();
+                alert('✏️ Напиши хотя бы пару слов о своём настроении!');
+                textarea?.focus();
+                return false;
+            }
+
+            const btn = document.querySelector('button');
+            const loading = document.getElementById('loading');
+            if (btn) {
+                btn.innerHTML = '⏳ АНАЛИЗИРУЮ НАСТРОЕНИЕ...';
+                btn.disabled = true;
+            }
+            if (loading) loading.style.display = 'flex';
+            return true;
+        });
+
+        // Отправка по Ctrl+Enter
+        document.querySelector('#message')?.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                document.getElementById('gameForm')?.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Анимация карточек
+        document.querySelectorAll('.game-card').forEach((card, index) => {
+            card.style.animation = `fadeInUp 0.4s ease ${index * 0.1}s forwards`;
+            card.style.opacity = '0';
+        });
+    </script>
+
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            width: 45px;
+            height: 45px;
+            border: 4px solid rgba(255,215,0,0.2);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #b8b8d0;
+        }
+
+        .mood-badge {
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .analysis-detail {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            margin: 15px 0;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .game-card {
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .game-flag {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .game-card h3 {
+            color: #ffd700;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .game-year, .game-developer, .game-genre, .game-platforms {
+            font-size: 0.85rem;
+            margin: 5px 0;
+            color: #ccc;
+        }
+
+        .game-reason {
+            font-style: italic;
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .mood-match {
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .mood-match span, .lang-info span {
+            font-weight: bold;
+            color: #00ffff;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .lang-info {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .lang-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #ddd;
+        }
+
+        .game-facts {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(255, 215, 0, 0.08);
+            border-radius: 10px;
+        }
+
+        .game-facts span {
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .game-facts p {
+            margin: 5px 0 0;
+            font-size: 0.8rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0.5;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid rgba(255,215,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</body>
+</html>

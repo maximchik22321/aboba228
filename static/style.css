@@ -1,0 +1,145 @@
+/* style.css - ИГРОВОЙ СОВЕТНИК 1.0 */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', 'Orbitron', monospace;
+    background: linear-gradient(135deg, #0a0a0a 0%, #0a0a2a 50%, #1a0a2a 100%);
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 30px;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(0,255,0,0.05) 0px, rgba(0,255,0,0.02) 2px, transparent 4px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffd700, #ff00ff, #00ffff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    display: inline-block;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+    width: 100%;
+}
+
+textarea {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #00ff41;
+    border-radius: 15px;
+    padding: 18px;
+    font-size: 1rem;
+    font-family: 'Courier New', monospace;
+    color: #00ff41;
+    resize: vertical;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    background: rgba(0, 0, 0, 0.85);
+}
+
+button {
+    background: linear-gradient(45deg, #7c00ff, #ff00ff);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    font-family: 'Orbitron', monospace;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 20px;
+    box-shadow: 0 5px 20px rgba(124, 0, 255, 0.4);
+}
+
+button:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 30px rgba(255, 0, 255, 0.5);
+}
+
+.result {
+    margin-top: 40px;
+    background: rgba(10, 10, 30, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(255, 0, 255, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.result h2 {
+    color: #ffd700;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    border-left: 4px solid #ffd700;
+    padding-left: 15px;
+}
+
+.confidence-bar {
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 20px;
+    height: 12px;
+    width: 100%;
+    margin: 15px 0;
+    overflow: hidden;
+}
+
+.confidence-fill {
+    background: linear-gradient(90deg, #00ff41, #ffd700, #ff00ff);
+    width: 0%;
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 0.8rem;
+    }
+
+    .result h2 {
+        font-size: 1.2rem;
+    }
+}
